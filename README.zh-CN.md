@@ -1,10 +1,21 @@
 # BetterOutlook
 
-[English](README.md) · **简体中文**
+[English](https://github.com/Xposed-Modules-Repo/io.github.buffcow.betteroutlook/blob/main/README.md) · **简体中文**
 
 > 让 Outlook 更好用。为 Android 版 Outlook 打造的轻量级 LSPosed 增强模块。
 
-BetterOutlook 从日常阅读和管理邮件的细节入手，让收发邮件更顺手。模块仅在 Outlook 主进程中运行，无需修改原版 APK。
+BetterOutlook 仅在 Outlook 主进程中运行，无需修改原版 APK。
+
+## 安装与启用
+
+1. 打开 [LSPosed 模块仓库的 BetterOutlook 发布页](https://github.com/Xposed-Modules-Repo/io.github.buffcow.betteroutlook/releases)，
+   在 **Assets** 中下载并安装 `.apk` 文件。
+2. 在 LSPosed 中启用 **BetterOutlook**，并在作用域中勾选 **Microsoft Outlook**（`com.microsoft.office.outlook`）。
+3. 强行停止 Outlook 后重新打开。
+4. 在 Outlook 中打开「设置 → 更多 → BetterOutlook」，按需配置模块。
+
+本机所有账号共用模块设置。「修复邮件滚动」和「提前显示翻译栏」默认关闭。
+如需恢复原有行为，在 LSPosed 中停用模块并重启 Outlook 即可。
 
 ## 功能
 
@@ -25,33 +36,13 @@ BetterOutlook 从日常阅读和管理邮件的细节入手，让收发邮件更
 打开「设置 → 更多 → BetterOutlook → 邮件翻译」，或在邮件翻译栏点「… → 翻译设置」。
 点引擎名称可配置并测试连接，点右侧单选按钮可设为默认引擎。
 
-| 翻译引擎             | 所需配置                                                                                                             | 说明                                                                                                                      |
-|----------------------|----------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| **微软翻译（默认）** | 无需密钥                                                                                                             | 使用 [Microsoft Edge 翻译接口](https://github.com/c1375rick/BabelTower/blob/main/docs/architecture.md)。                  |
-| **Google 翻译**      | 无需密钥                                                                                                             | 默认直连 Google，也可使用可信的 HTTPS 反向代理。                                                                          |
-| **微软 Azure**       | [订阅密钥](https://learn.microsoft.com/zh-cn/azure/ai-services/translator/text-translation/reference/authentication) | 全局资源的区域留空，其他资源填写区域代码，如 `eastasia`。                                                                 |
-| **AI 翻译**          | HTTPS 接口地址、API 密钥、模型 ID                                                                                    | 兼容 OpenAI 接口，支持流式输出和普通 JSON 响应。                                                                          |
-| **DeepL 翻译**       | [DeepL API 密钥](https://developers.deepl.com/docs/getting-started/auth)                                             | 自动选择服务地址，可查询[用量和配额](https://developers.deepl.com/api-reference/usage-and-quota/check-usage-and-limits)。 |
+- **微软翻译**（默认）和 **Google 翻译**无需密钥，使用的非公开接口可能限流或失效。
+- **微软 Azure**、**AI 翻译**和 **DeepL 翻译**需要 API 密钥，测试连接和翻译邮件可能产生费用。
 
-微软翻译和 Google 翻译使用非公开接口，可能限流或失效。使用 Azure、AI 翻译或 DeepL 测试连接和翻译邮件可能产生费用。
-翻译服务商和自定义代理可读取待翻译的正文，请只翻译允许分享的内容。密钥由 Android Keystore 保护。
+翻译服务商和自定义代理可读取待翻译的正文，请只翻译允许分享的内容。译文默认在本机加密保存，最长 7 天。
+可在翻译设置中清空所有账号的缓存。
 
-#### 阅读与翻译
-
-- **显示方式**　点翻译栏「…」切换「仅译文」或「双语对照」。长邮件可逐段预览，保留链接和表格结构。
-- **目标语言**　默认跟随 Outlook，可全局指定或为单封邮件临时更改。查看译文时或翻译失败后，切换引擎或目标语言会自动重译。
-- **翻译栏**　可在正文加载后提前显示，也可自动识别邮件语言并隐藏同语言邮件的翻译栏。展开收发件人详情可临时显示。
-- **译文缓存**　默认在本机加密保存译文，最长 7 天。可在翻译设置中清空所有账号的缓存。
-
-<details>
-<summary>Google 翻译自定义服务器</summary>
-
-填写可信的 HTTPS 地址，如 `https://example.com/google`，不要包含账号密码、查询参数或片段。模块会按需补上 `/translate_a/t`。
-代理需兼容 Google 的表单 POST 请求，保留查询参数、多个 `q` 字段及译文顺序。
-
-保存后对所有账号生效。模块不会跟随重定向，请求失败时也不会自动直连 Google。清空地址后保存即可恢复直连。
-
-</details>
+引擎配置、显示方式和自定义代理详见主项目的[邮件翻译指南](https://github.com/buffcow/BetterOutlook/blob/main/README.zh-CN.md#邮件翻译)。
 
 ## 兼容性
 
@@ -60,53 +51,25 @@ BetterOutlook 从日常阅读和管理邮件的细节入手，让收发邮件更
 | Android | 10（API 29）及以上                 |
 | ABI     | 仅支持 `arm64-v8a`                 |
 | LSPosed | 支持现代 Xposed API 101 及以上版本 |
-| Outlook | `com.microsoft.office.outlook`     |
 
-BetterOutlook 跟随 Outlook 的语言设置。在 Android 10 和 11 上，如果 Outlook 无法通过包名找到模块，模块界面可能会使用系统语言。
-默认英文文案位于 `res/values/strings.xml`，中文文案位于 `res/values-zh/strings.xml`。
-热重载成功后，新打开的界面会读取新版模块 APK 内的文案。
+当前适配基于 Outlook **5.2648.2**（版本代码 **82648023**）。Outlook 更新后，部分功能可能失效。
+模块界面跟随 Outlook 的语言设置，在 Android 10 和 11 上可能使用系统语言。
 
-使用 **Xposed API 101** 时，每次更新模块后都需要重启 Outlook。**API 102 及以上版本**支持自动热重载。
-覆盖安装前，请退出 BetterOutlook 和 Outlook 设置页，关闭已打开的邮件和「一键全部已读」确认弹窗，并等待翻译请求结束。
-如果模块拒绝了本次热重载，或旧版不支持热重载，请重启一次 Outlook。
+### 更新模块
 
-当前适配基于 Outlook **5.2648.2**（版本代码 **82648023**）的 APK 静态分析，Outlook 更新后，内部方法可能发生变化。
+覆盖安装新版 APK 前，请关闭已打开的邮件和「一键全部已读」确认弹窗，退出 Outlook 和 BetterOutlook 设置页，并等待翻译请求结束。
 
-## 安装与启用
-
-1. 安装 BetterOutlook APK，可通过[源码构建](#源码构建)获取。
-2. 在 LSPosed 中启用 **BetterOutlook**，确认作用域已勾选 **Microsoft Outlook**。
-3. 强行停止 Outlook 后重新打开。「修复邮件滚动」和「提前显示翻译栏」默认关闭。
-
-在 Outlook 中打开「设置 → 更多 → BetterOutlook」。主设置页中的开关修改后立即保存，本机所有账号共用。
-设置页在 Outlook 内逐级打开。若宿主的代理 Activity 不可用，入口会尝试使用原有设置弹窗。
-「一键全部已读」开关会刷新工具栏按钮。「收件箱去广告」开关在 Outlook 下次检查广告位或请求广告时生效。
-关闭「垃圾邮件仅显示未读数量」可恢复显示垃圾邮件总数。清除 Outlook 应用数据会重置所有开关。
-
-如需恢复原有行为，在 LSPosed 中停用模块并重启 Outlook 即可。
+- **Xposed API 101** — 每次更新模块后都需要重启 Outlook。
+- **Xposed API 102 及以上版本** — 支持自动热重载。如果热重载未生效，或旧版模块不支持热重载，请重启一次 Outlook。
 
 ## 问题排查
 
-在 LSPosed 日志中搜索 `BetterOutlook`。反馈问题时，请附上 Outlook 版本、出现问题的页面和相关日志，并先移除个人信息。
+如果 Outlook 设置中没有「BetterOutlook」，请检查 LSPosed 中的模块作用域并重启 Outlook。
+如果收件箱仍然显示广告，请确认已开启「收件箱去广告」。开关在 Outlook 下次检查广告位或请求广告时生效。
 
-<details>
-<summary>收件箱仍然显示广告</summary>
+在 LSPosed 日志中搜索 `BetterOutlook`。向[主项目反馈问题](https://github.com/buffcow/BetterOutlook/issues)时，
+请附上 BetterOutlook 和 Outlook 的版本、出现问题的页面和相关日志。分享日志前请先移除个人信息。
 
-检查日志中是否同时出现 `Installed inbox ad placement hook` 和 `Installed inbox ad fetch hook`。BetterOutlook 会从
-`ConversationListAdsViewModel` 的依赖中分别定位广告展示和请求方法。如果 Outlook 更新导致方法签名变化，模块会跳过无法唯一匹配的 Hook。
+## 源码与许可证
 
-</details>
-
-## 源码构建
-
-准备好 JDK 25 和 Android SDK Platform 37 后，在项目根目录运行以下命令。
-
-```sh
-./gradlew assembleDebug
-```
-
-Windows 用户可运行 `.\gradlew.bat assembleDebug`。生成的安装包位于 `app/build/outputs/apk/debug/app-debug.apk`。
-
-## 许可证
-
-[Apache License 2.0](LICENSE)
+[BetterOutlook 源码](https://github.com/buffcow/BetterOutlook) · [Apache License 2.0](https://github.com/buffcow/BetterOutlook/blob/main/LICENSE)

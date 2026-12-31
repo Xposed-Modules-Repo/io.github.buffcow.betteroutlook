@@ -1,11 +1,21 @@
 # BetterOutlook
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](https://github.com/Xposed-Modules-Repo/io.github.buffcow.betteroutlook/blob/main/README.zh-CN.md)
 
 > Make Outlook better. A lightweight LSPosed module for Outlook on Android.
 
-BetterOutlook brings small improvements to the way you read and manage mail. It runs only in Outlook’s main process and leaves the
-original APK untouched.
+BetterOutlook runs only in Outlook’s main process and leaves the original APK untouched.
+
+## Installation
+
+1. Open [BetterOutlook Releases in the LSPosed module repository](https://github.com/Xposed-Modules-Repo/io.github.buffcow.betteroutlook/releases).
+   Under **Assets**, download and install the `.apk` file.
+2. Enable **BetterOutlook** in LSPosed and select **Microsoft Outlook** (`com.microsoft.office.outlook`) in its scope.
+3. Force stop Outlook, then reopen it.
+4. In Outlook, go to **Settings → More → BetterOutlook** to configure the module.
+
+Settings apply to all accounts on this device. **Fix message scrolling** and **Show translation bar early** are off by default.
+To restore Outlook’s original behavior, disable the module in LSPosed and restart Outlook.
 
 ## Features
 
@@ -27,40 +37,13 @@ original APK untouched.
 Open **Settings → More → BetterOutlook → Message translation** or tap **… → Translation settings** on the translation bar.
 Tap an engine’s name to configure it and test the connection. Use the radio button on the right to set the default.
 
-| Translation engine                 | Required settings                                                                                                            | Notes                                                                                                                                               |
-|------------------------------------|------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Microsoft Translator (default)** | No key required                                                                                                              | Uses the [Microsoft Edge translation endpoint](https://github.com/c1375rick/BabelTower/blob/main/docs/architecture.md).                             |
-| **Google Translate**               | No key required                                                                                                              | Connects directly to Google or through a trusted HTTPS reverse proxy.                                                                               |
-| **Microsoft Azure**                | [Subscription key](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/reference/authentication) | Leave the region blank for global resources. Otherwise, enter a region code such as `eastasia`.                                                     |
-| **AI Translator**                  | HTTPS endpoint, API key and model ID                                                                                         | Works with OpenAI-compatible APIs that return streaming or standard JSON responses.                                                                 |
-| **DeepL Translator**               | [DeepL API key](https://developers.deepl.com/docs/getting-started/auth)                                                      | Selects the endpoint automatically and shows [usage and limits](https://developers.deepl.com/api-reference/usage-and-quota/check-usage-and-limits). |
+- **Microsoft Translator** (default) and **Google Translate** require no key. Their unofficial endpoints may limit requests or become unavailable.
+- **Microsoft Azure**, **AI Translator** and **DeepL** require API keys. Providers may charge for connection tests and translations.
 
-Microsoft Translator and Google Translate use unofficial endpoints that may limit requests or become unavailable.
-Azure, AI providers and DeepL may charge for connection tests and translations. Providers and custom proxies can read
-the text you send. Only translate content you can share with them. Android Keystore protects saved keys.
+Only translate text you can share with the provider and any custom proxy. By default, BetterOutlook stores encrypted
+translations on this device for up to 7 days. You can clear the cache for all accounts in translation settings.
 
-#### Reading translated messages
-
-- **Display** — Tap **…** to switch between **Translation only** and **Bilingual**. Preview long messages paragraph by
-  paragraph with links and tables intact.
-- **Target language** — Follow Outlook’s language by default, set a global preference or override it for one message.
-  Switching engines or languages while viewing a translation or after a failure automatically retranslates the message.
-- **Translation bar** — Show the bar as soon as the text loads or use language detection to hide it when the message
-  matches your target language. Expand sender and recipient details to reveal it temporarily.
-- **Cache** — By default, BetterOutlook stores encrypted translations on this device for up to 7 days. Clear the cache
-  for all accounts in translation settings.
-
-<details>
-<summary>Custom server for Google Translate</summary>
-
-Enter a trusted HTTPS URL such as `https://example.com/google` without credentials, query parameters or fragments.
-BetterOutlook appends `/translate_a/t` if needed. The proxy must accept Google’s form POST and preserve query parameters,
-repeated `q` fields and response order.
-
-Saving applies the server to all accounts. BetterOutlook never follows redirects or retries a failed request directly
-with Google. Save an empty address to restore direct access.
-
-</details>
+See the [translation guide](https://github.com/buffcow/BetterOutlook#message-translation) for engine setup, display options and custom proxies.
 
 ## Compatibility
 
@@ -69,58 +52,28 @@ with Google. Save an empty address to restore direct access.
 | Android   | 10 (API 29) or later           |
 | ABI       | `arm64-v8a` only               |
 | LSPosed   | Modern Xposed API 101 or later |
-| Outlook   | `com.microsoft.office.outlook` |
 
-BetterOutlook follows Outlook’s language settings. On Android 10 and 11, the module may use the system language
-if Outlook cannot look up the module by package name. English strings live in `res/values/strings.xml` and Chinese strings in
-`res/values-zh/strings.xml`. After a successful hot reload, newly opened screens read strings from the updated module APK.
+BetterOutlook targets Outlook **5.2648.2** (build **82648023**). Outlook updates may affect individual features.
+The module follows Outlook’s language settings but may use the system language on Android 10 and 11.
 
-On **Xposed API 101**, restart Outlook after each module update. **API 102 or later** supports automatic hot reload.
-Before installing an update, exit BetterOutlook and Outlook settings, any open messages and any **Mark all as read**
-confirmation. Let pending translation requests finish. If the module declines the reload or the previous version lacks
-hot reload support, restart Outlook once.
+### Updating the module
 
-The hooks are based on static analysis of Outlook **5.2648.2** (build **82648023**). Outlook
-updates may change the internal methods the module uses.
+Before installing the new APK, close any open messages, the **Mark all as read** confirmation and both the Outlook
+and BetterOutlook settings screens. Wait for translations to finish.
 
-## Installation
-
-1. Install the BetterOutlook APK. You can [build it from source](#build-from-source).
-2. Enable **BetterOutlook** in LSPosed and confirm that **Microsoft Outlook** is selected in its scope.
-3. Force stop Outlook, then reopen it. **Fix message scrolling** and **Show translation bar early** are off by default.
-
-In Outlook, open **Settings → More → BetterOutlook**. Switches on the main page apply immediately to all accounts on this
-device. Settings open in Outlook’s task. If the private Activity is unavailable, the entry tries the original dialogs.
-The toolbar button updates when you change its switch. Ad blocking applies the next time Outlook checks or requests an ad.
-Turn off **Show only unread count for Junk Email** to restore Outlook’s total message count.
-Clearing Outlook’s app data resets all switches.
-
-To restore the original behavior, disable the module in LSPosed and restart Outlook.
+- **Xposed API 101** — Restart Outlook after each update.
+- **Xposed API 102 or later** — The module reloads automatically. Restart Outlook if the reload fails or the previous
+  version doesn’t support hot reload.
 
 ## Troubleshooting
 
-Check the LSPosed log for the `BetterOutlook` tag. When reporting a problem, include your Outlook version, the affected screen and
-the relevant log lines. Remove personal information before sharing logs.
+If **BetterOutlook** is missing from Outlook settings, check the module’s scope in LSPosed and restart Outlook.
+If ads still appear, check that ad blocking is enabled. The change takes effect the next time Outlook checks for ads.
 
-<details>
-<summary>Ads still appear in the inbox</summary>
+Search the LSPosed log for `BetterOutlook`. When [reporting an issue](https://github.com/buffcow/BetterOutlook/issues),
+include your BetterOutlook and Outlook versions, the affected screen and relevant log lines. Remove personal information
+before sharing logs.
 
-Look for both `Installed inbox ad placement hook` and `Installed inbox ad fetch hook`. BetterOutlook matches each method
-independently among the dependencies of `ConversationListAdsViewModel`. If an Outlook update changes a signature, the module skips
-any hook it can no longer identify uniquely.
+## Source code and license
 
-</details>
-
-## Build from source
-
-With JDK 25 and Android SDK Platform 37 installed, run the following command from the repository root.
-
-```sh
-./gradlew assembleDebug
-```
-
-On Windows, run `.\gradlew.bat assembleDebug`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
-
-## License
-
-[Apache License 2.0](LICENSE)
+[BetterOutlook source code](https://github.com/buffcow/BetterOutlook) · [Apache License 2.0](https://github.com/buffcow/BetterOutlook/blob/main/LICENSE)
